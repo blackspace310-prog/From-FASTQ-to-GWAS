@@ -1,0 +1,33 @@
+samplesheet: metadata/samples.tsv
+fastq_sample_limit: 10
+
+reference:
+  fasta_url: https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/146/045/GCF_000146045.2_R64/GCF_000146045.2_R64_genomic.fna.gz
+  gff_url: https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/146/045/GCF_000146045.2_R64/GCF_000146045.2_R64_genomic.gff.gz
+
+qc:
+  fastp_min_quality: 20
+  fastp_min_length: 50
+  min_base_quality: 20
+  min_mapping_quality: 20
+
+variants:
+  min_qual: 30
+  min_depth: 5
+
+population:
+  genotype_url: http://1002genomes.u-strasbg.fr/files/1011GWASMatrix.tar.gz
+  phenotype_url: http://1002genomes.u-strasbg.fr/files/phenoMatrix_35ConditionsNormalizedByYPD.tab.gz
+  trait: YPDCAFEIN40
+  min_maf: 0.05
+  min_mac: 5
+  max_missingness: 0.10
+  pca_components: 10
+
+fastq_exploratory:
+  pca_components: 3
+  principal_components: 1
+
+association:
+  principal_components: 3
+  significance_threshold: 0.05
