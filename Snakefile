@@ -394,8 +394,8 @@ rule fastq_gwas:
 
 rule download_fastq:
     output:
-        r1="results/fastq/{run}_1.fastq.gz",
-        r2="results/fastq/{run}_2.fastq.gz"
+        r1=temp("results/fastq/{run}_1.fastq.gz"),
+        r2=temp("results/fastq/{run}_2.fastq.gz")
     params:
         url1=lambda wc: RUN_INFO[wc.run]["fastq_1_url"],
         url2=lambda wc: RUN_INFO[wc.run]["fastq_2_url"]
@@ -415,8 +415,8 @@ rule fastp:
         r1="results/fastq/{run}_1.fastq.gz",
         r2="results/fastq/{run}_2.fastq.gz"
     output:
-        r1="results/qc/clean/{run}_1.fastq.gz",
-        r2="results/qc/clean/{run}_2.fastq.gz",
+        r1=temp("results/qc/clean/{run}_1.fastq.gz"),
+        r2=temp("results/qc/clean/{run}_2.fastq.gz"),
         html="results/qc/fastp/{run}.html",
         json="results/qc/fastp/{run}.json"
     params:
@@ -523,7 +523,7 @@ rule merge_sample_bams:
     shell:
           r"""
           mkdir -p results/alignment
-          samtools merge --force-overwrite --threads {threads} -o {output.bam:q} {input:q}
+          samtools merge -f --threads {threads} -o {output.bam:q} {input:q}
           samtools index --threads {threads} {output.bam:q} {output.bai:q}
           """
 
@@ -653,5 +653,6 @@ rule build_snpeff_database:
         mkdir -p results/snpeff/data/R64
         cp {input.fasta:q} results/snpeff/data/R64/sequences.fa
         cp {input.gff:q} results/snpeff/data/R64/genes.gff
-        snpEff build -gff3 -c config/snpeff.config -v R64
+        snpEff build -gff3 -noCheckCds -noCheckProtein \
+          -c config/snpeff.config -v R64
         """

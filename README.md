@@ -81,6 +81,28 @@ snakemake --dag | dot -Tsvg > docs/dag_final.svg
 snakemake --cores 4
 ```
 
+En equipos con suficientes recursos, se pueden ejecutar dos alineamientos a la
+vez con `snakemake --cores 12 --set-threads align=6`. Para mover temporales
+grandes a otro volumen, configura el recurso `tmpdir`, por ejemplo:
+`snakemake --cores 12 --set-threads align=6 --default-resources "tmpdir='/ruta/al/temporal'"`
+
+Si la descarga de FASTQ de ENA es lenta, se puede predescargar el mismo
+subconjunto desde el espejo SRA de NCBI y convertirlo a los archivos que
+Snakemake espera:
+
+```bash
+python scripts/download_sra_mirror.py \
+  --manifest metadata/samples.tsv \
+  --output-dir results/fastq \
+  --sample-limit 10 --jobs 1 --threads 1
+snakemake --cores 4
+```
+
+La herramienta usa SRA Toolkit (incluido en `environment.yaml`), elige una
+corrida por BioSample con el mismo orden del Snakefile y valida los FASTQ
+comprimidos. La descarga secuencial evita acumular temporales grandes. Los
+archivos grandes siguen excluidos de Git.
+
 El objetivo por defecto procesa ambas ramas. Para ejecutar por etapas y
 conservar los DAG acumulativos:
 
@@ -117,6 +139,9 @@ python scripts/fetch_manifest.py --output metadata/samples.tsv
 ## Resultados principales
 
 - `results/qc/`: informes fastp y MultiQC.
+- `results/fastq/` y `results/qc/clean/`: lecturas temporales, eliminadas
+  automaticamente por Snakemake tras el procesamiento para limitar el uso de
+  disco.
 - `results/alignment/`: BAM ordenados, deduplicados e indexados.
 - `results/variants/`: VCF crudo, filtrado y anotado con SnpEff.
 - `results/variants/annotation/`: tabla de variantes/anotaciones y resumen HTML.
@@ -124,8 +149,8 @@ python scripts/fetch_manifest.py --output metadata/samples.tsv
   muestras, PCA, GWAS, top 10 SNPs y resumen.
 - `results/population/figures/`: variantes antes/despues, consecuencias
   funcionales, PCA, Manhattan, QQ y fenotipo por dosis del SNP lider.
-- `docs/figures/`: copias versionadas de las tres figuras del GWAS
-  poblacional incluidas en el informe final.
+- `docs/figures/`: copias versionadas de las figuras incluidas en el informe:
+  resultados poblacionales y resumen de la rama FASTQ.
 
 El archivo de asociacion incluye CHROM, POS, SNP_ID, tipo de identificador,
 alelo de efecto, N, BETA, SE y P. Si el origen proporciona bases A/C/G/T,
@@ -173,11 +198,15 @@ ejecucion de Snakemake en Linux/WSL.
 - `snakemake --dry-run --cores 4` valida el DAG completo.
 - La rama poblacional se ejecuto con los datos oficiales y sus resultados
   resumidos y tres figuras estan en el informe.
-- La rama FASTQ esta implementada, pero no se completo su corrida en este
-  entorno: la descarga de ENA quedo incompleta. Por eso no se incluyen metricas
-  BAM ni anotaciones SnpEff como si fueran resultados observados. Al ejecutar
-  `snakemake --cores 4` con las descargas disponibles se generan las seis
-  figuras previstas.
+- La rama FASTQ se completo para 10 corridas predescargadas desde el espejo SRA:
+  29,7-40,0 millones de lecturas pasan fastp por muestra (Q30 medio 94,3%);
+  el mapeo medio es 92,4% y la cobertura media del genoma es 95,4%, con
+  profundidad media de 232x. Se obtuvieron 203.851 llamadas crudas y 165.769
+  SNPs bialelicos tras filtrado; las anotaciones SnpEff y las metricas estan
+  resumidas en el informe. Los FASTQ/BAM y demas resultados voluminosos siguen
+  excluidos de Git.
+- Las 16 pruebas unitarias pasan; `snakemake --dry-run` confirma que el DAG
+  completo esta actualizado tras la ejecucion.
 
 Los archivos de `results/` se excluyen deliberadamente de Git por su tamano.
 Se reconstruyen ejecutando el workflow; los manifiestos, scripts, parametros,

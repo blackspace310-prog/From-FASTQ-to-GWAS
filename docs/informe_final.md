@@ -123,6 +123,51 @@ interpretacion de los marcadores sobre el umbral.
 hipotesis nula. La desviacion sistematica respecto de la diagonal concuerda
 con lambda GC = 28,53.
 
+![Fenotipo por dosis del marcador lider](./figures/genotype_phenotype.png)
+
+**Figura 4.** Distribucion del fenotipo segun la dosis del marcador lider del
+GWAS publicado. La figura es descriptiva y no resuelve la inflacion genomica.
+
+![Marcadores antes y despues del QC poblacional](./figures/variants_before_after.png)
+
+**Figura 5.** Marcadores del panel PLINK publicado antes y despues del QC
+poblacional (82.869 frente a 82.721). Esta figura no corresponde a las variantes
+llamadas desde FASTQ.
+
+### Rama exploratoria FASTQ
+
+Se procesaron las 10 corridas paired-end seleccionadas, una por BioSample.
+fastp retuvo entre 29,7 y 40,0 millones de lecturas por muestra; la fraccion
+de lecturas retenidas fue 98,0-98,9% y la tasa Q30 posterior al filtrado fue
+93,9-96,1% (media 94,3%). SAMtools reporto una tasa de mapeo de 89,8-97,2%
+(media 92,4%), cobertura de 95,0-96,0% de las bases de referencia y profundidad
+media de 191-272x (media 232x).
+
+| Metrica FASTQ | Resultado |
+|---|---:|
+| Corridas / BioSamples | 10 / 10 |
+| Lecturas post-fastp por muestra | 29,7-40,0 millones (media 34,2 millones) |
+| Tasa Q30 post-fastp | 93,9-96,1% (media 94,3%) |
+| Lecturas que sobreviven al filtrado | 98,0-98,9% |
+| Lecturas mapeadas | 89,8-97,2% (media 92,4%) |
+| Bases cubiertas al menos una vez | 95,0-96,0% (media 95,4%) |
+| Profundidad media por muestra | 191-272x (media 232x) |
+| Variantes crudas | 203.851: 192.016 SNPs y 11.835 indels |
+| Variantes tras filtros | 165.769 SNPs bialelicos |
+| Variantes anotadas | 165.769 |
+
+![Consecuencias funcionales SnpEff](./figures/functional_consequences.png)
+
+**Figura 6.** Consecuencias funcionales asignadas por SnpEff. Los conteos de
+consecuencia corresponden a anotaciones por transcrito y pueden contar una
+misma variante mas de una vez.
+
+La anotacion uso SnpEff contra la referencia S288C R64. La base se construyo
+sin las comprobaciones CDS/proteina (`-noCheckCds -noCheckProtein`) porque no
+se suministraron esos FASTA; por ello, las consecuencias son exploratorias y
+deben interpretarse con esa limitacion. La salida completa de anotaciones y
+los reportes MultiQC quedan en `results/`, excluidos de Git por su tamano.
+
 ## Discusion
 
 El panel ofrece potencia estadistica, pero la estructura entre aislados es
@@ -142,19 +187,11 @@ lider. Tampoco se filtro por ploidia: el archivo PLINK no incluye una etiqueta
 fiable para hacerlo. Los valores N de la tabla GWAS pueden variar por datos
 faltantes de genotipo.
 
-La rama FASTQ esta implementada para verificar el procesamiento y la
-anotacion de un subconjunto de corridas, pero no sustituye al panel
-poblacional ni produce un GWAS confirmatorio. En esta ejecucion no se completo
-la descarga de lecturas ENA: la transferencia se detuvo antes de completar
-los FASTQ, por lo que no se reportan metricas BAM ni consecuencias SnpEff de
-esa rama. Diez muestras constituyen una demostracion del flujo, no una
-poblacion adecuada para estimar asociaciones. Asimismo, sin un crosswalk
-documentado no se deben unir sus genotipos a los fenotipos del panel.
-
-Las tres figuras incluidas en `docs/figures/` corresponden al GWAS poblacional
-completado. Las figuras de variantes FASTQ y anotacion funcional se generan
-al ejecutar el DAG completo con las lecturas descargadas; no se sustituyen
-por resultados simulados.
+La rama FASTQ se completo como demostracion del procesamiento y la anotacion,
+pero no sustituye al panel poblacional ni produce un GWAS confirmatorio. Diez
+muestras no constituyen una poblacion adecuada para estimar asociaciones.
+Asimismo, sin un crosswalk documentado no se deben unir sus genotipos a los
+fenotipos del panel.
 
 Para una continuacion biologica se recomienda usar un modelo que represente
 parentesco y estructura poblacional, validar la codificacion y el tipo de cada
